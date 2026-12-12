@@ -137,8 +137,12 @@ fn tier1(cfg: &Config) -> bool {
     });
     let wall = start.elapsed();
     let guesses = per_worker * workers as u64;
-    let rate = guesses as f64 / wall.as_secs_f64();
-    let crack_years = KEYSPACE / (rate as u128 * SECONDS_PER_YEAR);
+    let rate = guesses as f64 / wall.as_secs_f64().max(1e-9);
+    let crack_years = if rate > 0.0 {
+        ((KEYSPACE as f64) / (rate * SECONDS_PER_YEAR as f64)) as u128
+    } else {
+        u128::MAX
+    };
     println!(
         "   {guesses} guesses on {workers} workers in {:.2}s → {:.3} guesses/sec (all cores, {:.0} ms/eval)",
         wall.as_secs_f64(),
