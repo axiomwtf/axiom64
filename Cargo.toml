@@ -1,0 +1,25 @@
+[package]
+name = "axiom64"
+version = "0.1.0"
+edition = "2021"
+description = "64-bit keys, 32-byte commitments, nothing cheap to grind."
+license = "MIT"
+
+[dependencies]
+blake3 = "1"
+getrandom = "0.3"
+argon2 = "0.5"
+varisat = "0.2.2"
+
+[lib]
+name = "axiom64"
+path = "src/lib.rs"
+
+[[bin]]
+name = "guesser"
+path = "src/bin/guesser.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
