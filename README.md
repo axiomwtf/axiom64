@@ -4,7 +4,7 @@
 
 axiom64 is an authentication scheme with no signatures and no elliptic curves. The private key is one `u64`. What the server stores is a 32-byte Argon2id commitment — gigabyte-scale memory and ~100 ms per evaluation. Authentication is a zero-knowledge proof, built from 64 virtual parties, bound to a fresh server nonce, verifiable only by the live server. A leaked database does not hand over a testable hash: the only way to test a guessed key against a stolen commitment is to pay a full memory-hard KDF per guess. It is a library, owned by AXIOM.
 
-> **Status:** `0.1.0` (specification complete, implementation not started)
+> **Status:** `0.1.0` — implemented and gated. All 20 tests pass and every §9 gate holds on named hardware; measurements and methodology are in [`RECEIPTS.md`](./RECEIPTS.md).
 
 ## Why
 
