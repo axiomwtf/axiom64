@@ -5,11 +5,16 @@
 //! MPC-in-the-head proof bound to a fresh server nonce and the ratcheting
 //! epoch. See SPEC.md for the full specification.
 
+#[doc(hidden)]
 pub mod circuit;
+#[doc(hidden)]
 pub mod commit;
 pub mod error;
+#[doc(hidden)]
 pub mod funnel;
+#[doc(hidden)]
 pub mod proof;
+#[doc(hidden)]
 pub mod sketch;
 pub mod wire;
 
@@ -86,8 +91,12 @@ fn derive_from_pool(pool: &[u64; 64], _sk: Option<u64>) -> (u64, ()) {
 
 /// Computes the stored commitment `C_n` for any epoch (one KDF evaluation,
 /// ~100 ms and 1 GiB).
-pub fn commitment(key: u64, epoch: u64) -> Result<[u8; 32]> {
-    commit::commitment(key, epoch)
+///
+/// Panics only if the 1 GiB KDF allocation itself fails, which is fatal for
+/// the process anyway; see [`commit::commitment`] for the fallible form.
+#[must_use]
+pub fn commitment(key: u64, epoch: u64) -> [u8; 32] {
+    commit::commitment(key, epoch).expect("1 GiB KDF allocation")
 }
 
 /// Builds the non-interactive authentication proof bound to `epoch` and `nonce`.
