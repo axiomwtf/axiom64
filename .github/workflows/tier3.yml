@@ -1,0 +1,54 @@
+name: Guesser — Tier 3 (24 h SAT gate)
+
+# §9 Tier 3: "32-bit scaled version unsolved in 24h; max linear correlation ≤ 2^-6".
+#
+# Honest limits, stated up front:
+# - GitHub-hosted runners cap a job at 6 hours. A hosted dispatch therefore
+#   produces "unsolved at N hours", which is evidence in the gate's direction
+#   but not the gate itself. For the real 24 h run, pass a self-hosted runner
+#   label in the `runner` input (the job's own timeout allows the full budget).
+# - The sanity check runs first and must PASS: a harness that has never won
+#   certifies nothing (§9, Sanity row).
+
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "SAT budget in seconds (spec gate: 86400 = 24 h)"
+        default: "86400"
+      runner:
+        description: "Runner label. Use a self-hosted runner for the full 24 h."
+        default: "ubuntu-latest"
+
+permissions:
+  contents: read
+
+jobs:
+  tier3:
+    runs-on: ${{ github.event.inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 1500
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build the guesser
+        run: cargo build --release --features guesser
+
+      - name: Sanity — the 16-bit scaled version must fall
+        run: ./target/release/guesser sanity
+
+      - name: Tier 3 — SAT on the 32-bit scaled version
+        env:
+          AXIOM64_TIER3_SECS: ${{ github.event.inputs.seconds || '86400' }}
+        run: ./target/release/guesser tier3 | tee tier3.log
+
+      - name: Upload the tier 3 log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tier3-log
+          path: tier3.log
+          if-no-files-found: ignore
