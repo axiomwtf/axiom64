@@ -6,6 +6,11 @@
 //!
 //! Usage: guesser [all|tier1|tier2|tier3|tier4|tier5|sanity] [--quick]
 //!   --quick runs every tier with reduced budgets (smoke testing only).
+//!   AXIOM64_TIER3_SECS=<secs> overrides the Tier 3 SAT budget (default 3600;
+//!   the §9 gate names 24 h = 86400).
+//!
+//! Build: cargo build --release --features guesser
+//! (the varisat SAT dependency is feature-gated to this binary)
 
 use std::collections::HashMap;
 use std::io::Write;
@@ -72,12 +77,22 @@ fn config(quick: bool) -> Config {
             threads: std::thread::available_parallelism().map_or(4, |n| n.get()),
             tier1_guesses: 20,
             tier2_evals: 1_000_000_000,
-            tier3_timeout: Duration::from_secs(3600),
+            tier3_timeout: sat_budget(),
             tier3_samples: 1 << 19,
             tier4_draws: 1_000_000_000,
             tier5_traces: 1_000_000,
         }
     }
+}
+
+/// The §9 Tier 3 SAT gate names a 24 h budget. `AXIOM64_TIER3_SECS` overrides
+/// the default 1 h so a reviewer can run the gate at full spec budget.
+fn sat_budget() -> Duration {
+    let secs = std::env::var("AXIOM64_TIER3_SECS")
+        .ok()
+        .and_then(|v| v.parse::<u64>().ok())
+        .unwrap_or(3600);
+    Duration::from_secs(secs)
 }
 
 fn verdict(name: &str, ok: bool, detail: &str) -> bool {
@@ -107,7 +122,7 @@ fn tier1(cfg: &Config) -> bool {
     println!("   KDF: Argon2id m=1 GiB t=4 p=1 (the real §5 parameters)");
     let key = rnd_u64();
     let epoch = rnd_u64() % 1000;
-    let target = axiom64::commitment(key, epoch).expect("commitment");
+    let target = axiom64::commitment(key, epoch);
     println!("   leaked target: C_{} = {}", epoch, hex(&target));
 
     let workers = cfg.threads.min(3).max(1);
