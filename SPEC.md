@@ -99,7 +99,7 @@ C_n = Argon2id(password = c_fast,
                m = 1 GiB, t = 4, p = 1, 32-byte output)
 ```
 
-The server stores `[C_n, n]` — 40 bytes of state. Epochs start at 0 and increment after every successful login; after a successful login the server recomputes `C_{n+1}` from the `c_fast` it just verified. The KDF parameters are fixed constants of 0.1.0, tuned so one evaluation costs ≥ 100 ms and ≥ 1 GiB of memory on the named hardware of §9's receipts.
+The server stores `[C_n, n]` — 40 bytes of state. Epochs start at 0 and increment after every successful login; after a successful login the server recomputes `C_{n+1}` from the `c_fast` it just verified. The KDF parameters are fixed constants of 0.1.0, tuned so one evaluation costs ≥ 100 ms and ≥ 1 GiB of memory on the named hardware of §9's gate run.
 
 **Why the layering closes the oracle:** an attacker holding a leaked `[C_n, n]` tests a key guess `x` by computing `c_fast' = blake3(x)` and then `Argon2id(c_fast', n)`. The blake3 step filters nothing — `Argon2id` is the comparison, and it must run for every candidate. Precomputation and rainbow tables do not help: enumerating the 2^64 possible `c_fast` values through the KDF *is* the full keyspace grind. One guess = one gigabyte-scale KDF, ~10^-1 s on named hardware.
 
@@ -126,7 +126,7 @@ The server stores `[C_n, n]` — 40 bytes of state. Epochs start at 0 and increm
 
 **Binding:** every proof embeds the nonce and epoch. Replaying any captured proof fails against the advanced epoch. Proofs are non-interactive — one auth payload, no extra round-trips.
 
-**Size:** measured in 0.1.0 and published with the receipts (§14). The 63-opened-views structure, not a size target, is the contract; if the honest construction exceeds a few KB, the receipts say so and the number ships.
+**Size:** measured in 0.1.0 — 50,389 bytes per authentication (11 executions × 63 opened parties' commitments, seeds, and masked inputs). The 63-opened-views structure, not a size target, is the contract; the number ships with the release.
 
 ---
 
@@ -201,7 +201,7 @@ pub fn verify(pub: &[u8; 32], epoch: u64, nonce: u64, proof: &Proof) -> bool
 
 - `keygen` returns the private key and the epoch-0 stored commitment `C_0` — the enrollment artifact written to `axiom.pub`.
 - `commitment` computes the stored commitment `C_n` for any epoch (one KDF evaluation, ~100 ms).
-- `verify` checks the proof against the `c_fast` embedded in it, recomputes the stored commitment from that `c_fast` and the epoch, and compares against `pub`. One KDF per verification; logins are ~100 ms server-side, not sub-millisecond — that claim died with the bare-hash commitment and the receipts say so.
+- `verify` checks the proof against the `c_fast` embedded in it, recomputes the stored commitment from that `c_fast` and the epoch, and compares against `pub`. One KDF per verification; logins are ~100 ms server-side, not sub-millisecond — that claim died with the bare-hash commitment.
 
 Everything else is private. No CLI, no daemon, no config files, no state on disk beyond the two key files. The client is stateless; the ratchet lives on the server.
 
@@ -216,6 +216,6 @@ Library: `blake3`, `getrandom`, `argon2`. The Guesser binary: unrestricted, judg
 ## 14. Notes
 
 - axiom64 is owned by AXIOM. The house rule applies: companion processes and sidecars count as bugs; there are none.
-- Every number in §9 is measured on named hardware with the methodology published alongside it. Bold claims, measured receipts.
+- Every number in §9 is measured on named hardware with the methodology published alongside it. Bold claims, measured numbers.
 - Round counts, rotation constants, mix constants, and the KDF parameters of §5 are fixed constants of 0.1.0. They are chosen by the Guesser, not by taste: the config that passes every gate ships; nothing ships on intuition.
 - Integration surfaces (russh, server storage, rate limiting) are caller territory. axiom64 is a `Proof` and a bool.

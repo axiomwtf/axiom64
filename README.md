@@ -67,6 +67,13 @@ Ships in the same package as a binary target — the weapon is part of the produ
 
 Plus the sanity inversion: the guesser must crack the 16-bit scaled version in under 60 seconds, because a harness that has never won certifies nothing.
 
+The SAT dependency (varisat) is feature-gated to the Guesser binary, so the library's dependency graph stays exactly `blake3`, `getrandom`, `argon2`:
+
+```
+cargo run --release --features guesser --bin guesser          # full §9 gate run
+AXIOM64_TIER3_SECS=86400 cargo run --release --features guesser --bin guesser tier3   # Tier 3 at the full 24 h budget
+```
+
 ## Usage
 
 axiom64 is a library. No CLI, no daemon, no config.
