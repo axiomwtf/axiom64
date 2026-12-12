@@ -1,5 +1,3 @@
-use axiom64::{Proof, RoundProof};
-
 #[test]
 fn prove_verify_roundtrip_and_tamper() {
     let (key, pub_) = axiom64::keygen().expect("keygen");

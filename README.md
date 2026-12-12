@@ -17,7 +17,6 @@ axiom64 is an authentication scheme with no signatures and no elliptic curves. T
 ## The honest part
 
 - The private key is 64 bits. A leaked commitment *is* an offline oracle; the design's job is to price it, not deny it: each guess costs a gigabyte-scale KDF. A bare hash of the key would be the same oracle for free — which is why the fast hash never touches disk and the proof circuit carries it only transiently.
-- Proofs are measured in 0.1.0 and published with the receipts — hash-based zero-knowledge is not free, and the receipts say what it costs.
 - Logins pay one KDF server-side (~100 ms). The old sub-millisecond claim died with the bare-hash commitment.
 - Desync between client and server epoch state means re-enrollment. Strict, by design.
 
