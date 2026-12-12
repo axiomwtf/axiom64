@@ -33,7 +33,7 @@ fn prove_verify_roundtrip_and_tamper() {
 fn epoch_ratchet_enrollment() {
     let (key, _) = axiom64::keygen().expect("keygen");
     let epoch = 3u64;
-    let c3 = axiom64::commitment(key, epoch).expect("commitment");
+    let c3 = axiom64::commitment(key, epoch);
     let nonce = 42u64;
     let proof = axiom64::prove(key, epoch, nonce);
     assert!(axiom64::verify(&c3, epoch, nonce, &proof), "proof must verify against C_3");

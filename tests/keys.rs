@@ -37,9 +37,9 @@ fn short_source_rejected() {
 #[test]
 fn keygen_deterministic_commitment() {
     let key = 0x0102_0304_0506_0708u64;
-    let c = axiom64::commitment(key, 0).expect("commitment");
-    let c2 = axiom64::commitment(key, 0).expect("commitment");
+    let c = axiom64::commitment(key, 0);
+    let c2 = axiom64::commitment(key, 0);
     assert_eq!(c, c2);
-    let c1 = axiom64::commitment(key, 1).expect("commitment");
+    let c1 = axiom64::commitment(key, 1);
     assert_ne!(c, c1);
 }

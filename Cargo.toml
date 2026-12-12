@@ -9,7 +9,10 @@ license = "MIT"
 blake3 = "1"
 getrandom = "0.3"
 argon2 = "0.5"
-varisat = "0.2.2"
+varisat = { version = "0.2.2", optional = true }
+
+[features]
+guesser = ["dep:varisat"]
 
 [lib]
 name = "axiom64"
@@ -18,6 +21,7 @@ path = "src/lib.rs"
 [[bin]]
 name = "guesser"
 path = "src/bin/guesser.rs"
+required-features = ["guesser"]
 
 [profile.release]
 opt-level = 3
